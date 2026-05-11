@@ -616,8 +616,8 @@
       <section>
         <div class="result unlocked" id="resultBox">
           <p class="result-label"><strong>판정 결과</strong></p>
-          <p class="result-title" id="resultTitle">아직 미확정</p>
-          <p class="result-desc" id="resultDesc">현재 기준으로 상대가 최대로 득점하면 아직 역전 가능성이 있습니다.</p>
+          <p class="result-title" id="resultTitle">확정불가</p>
+          <p class="result-desc" id="resultDesc">현재는 승패가 확정되지 않았습니다.</p>
         </div>
 
         <div class="panel" style="margin-top:18px;">
@@ -809,22 +809,25 @@
       const resultBox = $("resultBox");
       resultBox.classList.remove("locked", "possible", "unlocked", "bad");
 
+      const defeatLocked = ourMaxFinal < state.enemyScore;
+      const drawLocked = ourMaxFinal === enemyMaxFinal;
+
       if (currentLocked) {
         resultBox.classList.add("locked");
         $("resultTitle").textContent = "승리확정";
         $("resultDesc").innerHTML = `상대가 남은 공격을 최대로 사용해도 최종 점수는 <strong>${fmt(enemyMaxFinal)}점</strong>입니다. 현재 우리 점수가 이미 더 높습니다.`;
-      } else if (possibleWithRemaining) {
-        resultBox.classList.add("possible");
-        $("resultTitle").textContent = "확정 가능";
-        $("resultDesc").innerHTML = `현재는 확정이 아니지만, 우리 남은 공격으로 최대 <strong>${fmt(ourMaxFinal)}점</strong>까지 갈 수 있습니다. 상대 최대 최종점수 <strong>${fmt(enemyMaxFinal)}점</strong>을 넘길 수 있습니다.`;
-      } else if (ourMaxFinal === enemyMaxFinal) {
-        resultBox.classList.add("unlocked");
-        $("resultTitle").textContent = "최대 동점";
-        $("resultDesc").innerHTML = `우리와 상대가 모두 최대로 득점하면 <strong>${fmt(ourMaxFinal)}점</strong> 동점입니다. 동점은 무승부이므로 승리확정은 아닙니다.`;
-      } else {
+      } else if (defeatLocked) {
         resultBox.classList.add("bad");
-        $("resultTitle").textContent = "확정 불가";
-        $("resultDesc").innerHTML = `우리 남은 공격을 최대로 사용해도 <strong>${fmt(ourMaxFinal)}점</strong>입니다. 상대 최대 최종점수 <strong>${fmt(enemyMaxFinal)}점</strong>을 넘기 어렵습니다.`;
+        $("resultTitle").textContent = "패배확정";
+        $("resultDesc").innerHTML = `우리 남은 공격을 최대로 사용해도 <strong>${fmt(ourMaxFinal)}점</strong>입니다. 상대 현재 점수 <strong>${fmt(state.enemyScore)}점</strong>을 넘길 수 없으므로 패배확정입니다.`;
+      } else if (drawLocked) {
+        resultBox.classList.add("unlocked");
+        $("resultTitle").textContent = "무승부";
+        $("resultDesc").innerHTML = `우리와 상대의 최대 최종점수가 모두 <strong>${fmt(ourMaxFinal)}점</strong>으로 같습니다. 점수가 같으므로 무승부입니다.`;
+      } else {
+        resultBox.classList.add("unlocked");
+        $("resultTitle").textContent = "확정불가";
+        $("resultDesc").innerHTML = `현재는 승패가 확정되지 않았습니다. 우리 최대 최종점수는 <strong>${fmt(ourMaxFinal)}점</strong>, 상대 최대 최종점수는 <strong>${fmt(enemyMaxFinal)}점</strong>입니다.`;
       }
 
       $("ourFinalCalc").textContent = `${fmt(ourMaxFinal)}점`;
